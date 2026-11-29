@@ -75,7 +75,14 @@ async function finish(entry: Entry, force = true) {
   entry.closing = true;
   notify();
   entry.root.classList.add("leaving");
+  // Let the next click reach the page the moment the close starts. The glass
+  // can keep fading out visually, but a transparent, still-mounted sheet must
+  // not eat the first interaction after the close button.
+  entry.root.style.setProperty("pointer-events", "none", "important");
+  entry.root.setAttribute("inert", "");
   entry.scrim?.classList.add("leaving");
+  entry.scrim?.style.setProperty("pointer-events", "none", "important");
+  entry.scrim?.setAttribute("inert", "");
   sound.play("close");
   const jobs: Promise<void>[] = [
     springElement(entry.root, {
@@ -418,6 +425,7 @@ export function toast(message: string, kind: ToastKind = "info", ms = kind === "
     if (removing) return;
     removing = true;
     item.classList.add("leaving");
+    item.style.setProperty("pointer-events", "none", "important");
     void springElement(item, {
       toY: -9,
       toScale: 0.98,

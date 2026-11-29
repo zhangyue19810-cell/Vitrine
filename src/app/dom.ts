@@ -68,19 +68,47 @@ export function el<K extends keyof HTMLElementTagNameMap>(tag: K, props: { class
 type ActionHandler = (element: HTMLElement, event: Event) => void | Promise<void>;
 const actions = new Map<string, ActionHandler>();
 let wired = false;
+let pressedAction: HTMLElement | null = null;
+
+function runAction(target: HTMLElement, event: Event) {
+  if (target.hasAttribute("disabled") || target.getAttribute("aria-disabled") === "true") return;
+  const handler = actions.get(target.dataset.act ?? "");
+  if (!handler) return;
+  const result = handler(target, event);
+  if (result instanceof Promise) result.catch((error) => console.error(`action ${target.dataset.act} failed`, error));
+}
 
 /** Register a handler for every element carrying `data-act="name"`. */
 export function action(name: string, handler: ActionHandler) {
   actions.set(name, handler);
   if (wired) return;
   wired = true;
+  // Some controls bloom while the pointer is already on them. Keep the action
+  // element from pointerdown so a click is not lost when the button moves
+  // under the cursor during its entrance spring.
+  document.addEventListener("pointerdown", (event) => {
+    pressedAction = (event.target as Element | null)?.closest<HTMLElement>("[data-act]") ?? null;
+  }, true);
+  document.addEventListener("pointercancel", () => {
+    pressedAction = null;
+  }, true);
+  document.addEventListener("pointerup", () => {
+    // The click event follows pointerup in the same task; clear afterwards so
+    // a later click on empty space can never reuse a stale press.
+    setTimeout(() => {
+      pressedAction = null;
+    }, 0);
+  }, true);
   document.addEventListener("click", (event) => {
     const target = (event.target as Element | null)?.closest<HTMLElement>("[data-act]");
-    if (!target || target.hasAttribute("disabled") || target.getAttribute("aria-disabled") === "true") return;
-    const handler = actions.get(target.dataset.act ?? "");
-    if (!handler) return;
-    const result = handler(target, event);
-    if (result instanceof Promise) result.catch((error) => console.error(`action ${target.dataset.act} failed`, error));
+    if (target) {
+      runAction(target, event);
+      return;
+    }
+    if (!pressedAction?.isConnected) return;
+    const rect = pressedAction.getBoundingClientRect();
+    const inside = event.clientX >= rect.left - 3 && event.clientX <= rect.right + 3 && event.clientY >= rect.top - 3 && event.clientY <= rect.bottom + 3;
+    if (inside) runAction(pressedAction, event);
   });
 }
 

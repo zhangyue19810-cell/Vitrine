@@ -608,6 +608,13 @@ export class App implements PerfApp {
     return this.stage.querySelector<HTMLElement>(".download") ?? undefined;
   }
 
+  /** Remove inline values left by a spring that intentionally retained its final frame. */
+  private clearSpringStyles(element: HTMLElement) {
+    for (const property of ["translate", "scale", "rotate", "opacity", "filter", "clip-path", "transform-origin", "will-change"]) {
+      element.style.removeProperty(property);
+    }
+  }
+
   /** Send an old page away on an interruptible spring. The page's CSS visibility rules hide it from input immediately. */
   private springExitPage(root: HTMLElement, direction: -1 | 1) {
     void springElement(root, {
@@ -620,12 +627,7 @@ export class App implements PerfApp {
       response: 0.34,
       dampingRatio: 0.92,
       retainFinal: true,
-    }).then(() => {
-      root.style.removeProperty("translate");
-      root.style.removeProperty("scale");
-      root.style.removeProperty("rotate");
-      root.style.removeProperty("opacity");
-    });
+    }).then(() => this.clearSpringStyles(root));
   }
 
   /**
@@ -641,6 +643,7 @@ export class App implements PerfApp {
       ".callout > *, .detail-head > *, .detail-tabs, .detail-body, .dl-bar > *, .music-hud .hud-left > *, .music-hud .hud-capsule > *",
     )];
     if (root.classList.contains("detail")) {
+      this.clearSpringStyles(root);
       // The instance page is one coherent glass surface. Animating its inner
       // headings, tab strip and body independently meant that a missed or
       // interrupted sub-spring could leave the whole page looking empty.
@@ -867,6 +870,8 @@ export class App implements PerfApp {
     this.host.setMode(next);
     this.setHover(null);
     if (next === "detail") {
+      const detailRoot = this.stage.querySelector<HTMLElement>(".detail");
+      if (detailRoot) this.clearSpringStyles(detailRoot);
       const record = records[this.selected];
       if (record?.kind === "instance") this.detail.openFor(record.id);
       this.pulsePageTransition(this.currentPageRoot(), 1);
@@ -895,7 +900,10 @@ export class App implements PerfApp {
           response: 0.34,
           dampingRatio: 0.92,
           retainFinal: true,
-        }).then(finishClose);
+        }).then(() => {
+          this.clearSpringStyles(detail);
+          finishClose();
+        });
       } else finishClose();
       sound.play("close");
     }

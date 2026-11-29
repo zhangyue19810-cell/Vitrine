@@ -229,6 +229,7 @@ export class HomeView {
       this.nav.classList.add("is-open");
       reveal.style.visibility = "visible";
       reveal.style.pointerEvents = "auto";
+      reveal.removeAttribute("inert");
       void springElement(reveal, {
         fromX: 14,
         toX: 0,
@@ -248,6 +249,8 @@ export class HomeView {
       });
     } else {
       this.navClosing = true;
+      reveal.style.pointerEvents = "none";
+      reveal.setAttribute("inert", "");
       void springElement(reveal, {
         fromX: 0,
         toX: 12,
