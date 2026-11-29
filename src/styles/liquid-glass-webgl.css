@@ -142,8 +142,7 @@
 #stage:has(.modal-root[data-open="true"]) > .view-tabs,
 #stage:has(.modal-root[data-open="true"]) > .home,
 #stage:has(.modal-root[data-open="true"]) > .download,
-#stage:has(.modal-root[data-open="true"]) > .detail,
-#stage:has(.modal-root[data-open="true"]) > .system-footer {
+#stage:has(.modal-root[data-open="true"]) > .detail {
   filter: none !important;
   opacity: 0.22 !important;
   transition: opacity 0.3s var(--ease), filter 0.3s var(--ease);

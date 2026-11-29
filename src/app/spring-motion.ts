@@ -13,8 +13,6 @@ import { springElement, springNumber } from "./spring-ui";
 
 const HOVER_SELECTOR = [
   ".btn",
-  ".nav-button",
-  ".view-tab",
   ".detail-tabs button",
   ".settings-nav button",
   ".tabs button",

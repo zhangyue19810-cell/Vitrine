@@ -30,7 +30,10 @@ function wireReveal(root: HTMLElement) {
   root.classList.add("view-tabs-reveal");
   const coarse = matchMedia("(hover: none), (pointer: coarse)").matches;
   let closeTimer: ReturnType<typeof setTimeout> | undefined;
+  let expanded = coarse;
   const setOpen = (open: boolean, immediate = false) => {
+    if (!immediate && open === expanded) return;
+    expanded = open;
     root.classList.toggle("view-tabs-open", open);
     root.dataset.expanded = String(open);
     const from = Number.parseFloat(root.style.getPropertyValue("--tabs-open"));

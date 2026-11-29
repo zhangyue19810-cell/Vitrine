@@ -71,7 +71,6 @@
 #stage.ui-entering .home > *,
 #stage.ui-entering .download > *,
 #stage.ui-entering .detail > *,
-#stage.ui-entering .system-footer,
 #stage[data-staggering="true"] [data-page-item],
 #stage[data-staggering="true"] .dl-flat-track > .dl-flat-card {
   animation: none !important;
@@ -156,7 +155,6 @@
 #stage[data-entered="false"] .home > *,
 #stage[data-entered="false"] .download > *,
 #stage[data-entered="false"] .detail > *,
-#stage[data-entered="false"] .system-footer,
 #stage[data-entered="false"] .dynamic-island {
   opacity: 0;
 }
@@ -367,41 +365,6 @@
   transform-origin: 0 50%;
 }
 
-.status-light {
-  width: 6px;
-  height: 6px;
-  flex: none;
-  border-radius: 50%;
-  background: var(--muted);
-  box-shadow: 0 0 0 3px rgba(var(--ink-rgb), 0.06);
-}
-
-.status-light[data-state="ok"] {
-  background: var(--ok);
-  box-shadow: 0 0 0 3px rgba(var(--ok-rgb), 0.13);
-}
-
-.status-light[data-state="busy"] {
-  background: var(--accent);
-  box-shadow: 0 0 0 3px rgba(var(--accent-rgb), 0.15);
-}
-
-.status-light[data-state="off"] {
-  background: var(--danger);
-  box-shadow: 0 0 0 3px rgba(var(--danger-rgb), 0.12);
-}
-
-.system-footer > span {
-  border-color: transparent;
-  background: rgba(var(--glass-strong-rgb), 0.2);
-}
-
-.system-footer > .footer-net {
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
 
 /* ------------------------------------------------------------------------------------------ clean glass silhouette */
 
@@ -512,8 +475,7 @@
 #stage:has(.modal-root[data-open="true"]) > .view-tabs,
 #stage:has(.modal-root[data-open="true"]) > .home,
 #stage:has(.modal-root[data-open="true"]) > .download,
-#stage:has(.modal-root[data-open="true"]) > .detail,
-#stage:has(.modal-root[data-open="true"]) > .system-footer {
+#stage:has(.modal-root[data-open="true"]) > .detail {
   transition: none !important;
 }
 
@@ -522,8 +484,7 @@
 #stage:has(.modal-root[data-open="true"]) > .view-tabs,
 #stage:has(.modal-root[data-open="true"]) > .home,
 #stage:has(.modal-root[data-open="true"]) > .download,
-#stage:has(.modal-root[data-open="true"]) > .detail,
-#stage:has(.modal-root[data-open="true"]) > .system-footer {
+#stage:has(.modal-root[data-open="true"]) > .detail {
   opacity: 0.16 !important;
 }
 

@@ -29,8 +29,6 @@ export const STAGE_TEMPLATE = `
   <div class="detail" id="detail"></div>
   <div class="hover-label" id="hover-label" aria-hidden="true"></div>
 
-  <footer class="system-footer" id="footer"></footer>
-
   <div class="modal-root" id="modal-root"></div>
   <div id="launch-root"></div>
   <div class="toast-root" id="toast-root" aria-live="polite"></div>
@@ -50,16 +48,9 @@ const HOME_TEMPLATE = `
   </section>
 `;
 
-const FOOTER_TEMPLATE = `
-  <span><i class="status-light" data-f="light" data-state="off"></i><span data-f="core">正在连接核心…</span></span>
-  <span class="footer-net" data-f="net"></span>
-  <span class="push"><button data-act="open-about" title="关于">${PRODUCT.name.toUpperCase()} ${PRODUCT.nameCn} ↗</button></span>
-`;
-
 export class HomeView {
   private readonly nav = $("#nav");
   private readonly home = $("#home");
-  private readonly footer = $("#footer");
   private navCloseTimer?: ReturnType<typeof setTimeout>;
   private navMotion = 0;
   private navClosing = false;
@@ -69,11 +60,9 @@ export class HomeView {
 
   constructor() {
     this.home.innerHTML = HOME_TEMPLATE;
-    this.footer.innerHTML = FOOTER_TEMPLATE;
-    for (const element of [...$$("[data-f]", this.home), ...$$("[data-f]", this.footer)]) this.field.set(element.dataset.f!, element);
+    for (const element of $$("[data-f]", this.home)) this.field.set(element.dataset.f!, element);
     this.wireNav();
     this.renderNav();
-    this.renderFooter();
   }
 
   private f(name: string): HTMLElement {
@@ -245,43 +234,17 @@ export class HomeView {
         toX: 0,
         fromY: -4,
         toY: 0,
-        fromOpacity: 0,
+        fromOpacity: 0.72,
         toOpacity: 1,
-        fromScale: 0.24,
+        fromScale: 0.5,
         toScale: 1,
-        fromClip: 0,
+        fromClip: 42,
         toClip: 160,
         clipOrigin: "100% 0%",
-        response: 0.48,
-        dampingRatio: 0.74,
+        response: 0.42,
+        dampingRatio: 0.8,
         force: currentSpringForce(),
         transformOrigin: "100% 0%",
-      });
-      void springElement(buttons[0] ?? reveal, {
-        fromX: 14,
-        toX: 0,
-        fromY: -2,
-        toY: 0,
-        fromOpacity: 0,
-        toOpacity: 1,
-        response: 0.34,
-        dampingRatio: 0.82,
-        delay: 30,
-      });
-      buttons.slice(1).forEach((button, index) => {
-        void springElement(button, {
-          fromX: 12,
-          toX: 0,
-          fromY: -2,
-          toY: 0,
-          fromOpacity: 0,
-          toOpacity: 1,
-          fromScale: 0.96,
-          toScale: 1,
-          response: 0.34,
-          dampingRatio: 0.8,
-          delay: 58 + index * 38,
-        });
       });
     } else {
       this.navClosing = true;
@@ -316,18 +279,5 @@ export class HomeView {
       });
     }
   }
-
-  /** The quiet status line that belongs to the shelf, not to a modal. */
-  renderFooter() {
-    if (!store.ready) return;
-    this.text("core", `核心已连接${store.coreVersion ? ` · v${store.coreVersion}` : ""}`);
-    const light = this.f("light");
-    const state = !store.connected ? "off" : store.activeDownloads().length || store.launching ? "busy" : "ok";
-    if (light.dataset.state !== state) light.dataset.state = state;
-    const settings = store.settings;
-    const policy = { "official-first": "官方源优先", "mirror-first": "镜像源优先", "official-only": "仅官方源", "mirror-only": "仅镜像源" }[settings.sources.policy] ?? "官方源优先";
-    this.text("net", `下载 ${policy} · ${settings.download.concurrency} 线程 × ${settings.download.segments} 分段`);
-  }
-
 
 }

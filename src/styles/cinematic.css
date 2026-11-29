@@ -185,8 +185,7 @@
 #stage[data-entered="false"] .view-tabs,
 #stage[data-entered="false"] .home > *,
 #stage[data-entered="false"] .download > *,
-#stage[data-entered="false"] .detail > *,
-#stage[data-entered="false"] .system-footer {
+#stage[data-entered="false"] .detail > * {
   opacity: 0;
 }
 
@@ -258,10 +257,6 @@
 
 #stage.ui-entering .detail > .detail-panel {
   animation: enter-from-right 1s 0.3s var(--ease) backwards;
-}
-
-#stage.ui-entering .system-footer {
-  animation: enter-from-bottom 0.92s 0.82s var(--ease) backwards;
 }
 
 /* ------------------------------------------------------------------------------------------ depth and light on cards */
@@ -407,7 +402,6 @@
   #stage.ui-entering .home > *,
   #stage.ui-entering .download > *,
   #stage.ui-entering .detail > *,
-  #stage.ui-entering .system-footer,
   #stage[data-staggering="true"] [data-page-item] {
     animation: none !important;
   }
@@ -436,7 +430,6 @@
 #stage.reduce-motion.ui-entering .home > *,
 #stage.reduce-motion.ui-entering .download > *,
 #stage.reduce-motion.ui-entering .detail > *,
-#stage.reduce-motion.ui-entering .system-footer,
 #stage.reduce-motion[data-staggering="true"] [data-page-item] {
   animation: none !important;
 }

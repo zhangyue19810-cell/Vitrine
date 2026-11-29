@@ -536,44 +536,6 @@ kbd {
   color: var(--on-danger);
 }
 
-.system-footer {
-  position: absolute;
-  left: 52px;
-  right: 52px;
-  bottom: 26px;
-  z-index: 6;
-  display: flex;
-  align-items: center;
-  gap: 36px;
-  font-size: 10.5px;
-  letter-spacing: 0.9px;
-  color: var(--muted);
-}
-
-.system-footer > span {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 3px 9px;
-  border: 1px solid rgba(var(--rim-rgb), 0.28);
-  border-radius: 999px;
-  background: rgba(var(--glass-strong-rgb), 0.28);
-  backdrop-filter: blur(10px);
-}
-
-.system-footer > .push {
-  margin-left: auto;
-}
-
-.system-footer button {
-  font-size: 10.5px;
-  letter-spacing: 1px;
-}
-
-.system-footer button:hover {
-  color: var(--ink);
-}
-
 /*
  * While nobody is looking at the launcher (minimised, another window has the focus, a game is running in front of it)
  * every animation stops, not just the 3D scene; they all pick up again the moment the window is focused. A sheet or the

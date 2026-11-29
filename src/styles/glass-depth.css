@@ -311,8 +311,7 @@
 #stage:has(.modal-root[data-open="true"]) > .view-tabs,
 #stage:has(.modal-root[data-open="true"]) > .home,
 #stage:has(.modal-root[data-open="true"]) > .download,
-#stage:has(.modal-root[data-open="true"]) > .detail,
-#stage:has(.modal-root[data-open="true"]) > .system-footer {
+#stage:has(.modal-root[data-open="true"]) > .detail {
   filter: blur(11px) saturate(0.78) brightness(0.94);
   opacity: 0.33;
   transition: filter 0.32s var(--ease), opacity 0.32s var(--ease);
@@ -327,8 +326,7 @@
   #stage:has(.modal-root[data-open="true"]) > .view-tabs,
   #stage:has(.modal-root[data-open="true"]) > .home,
   #stage:has(.modal-root[data-open="true"]) > .download,
-  #stage:has(.modal-root[data-open="true"]) > .detail,
-  #stage:has(.modal-root[data-open="true"]) > .system-footer {
+  #stage:has(.modal-root[data-open="true"]) > .detail {
     transition: none;
   }
 }

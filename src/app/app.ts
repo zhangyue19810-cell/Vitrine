@@ -278,7 +278,6 @@ export class App implements PerfApp {
     this.host.setSpectrum(this.player.spectrum);
     this.applySettings(true);
     this.syncShelf(true);
-    this.home.renderFooter();
     await this.host.ensure();
     this.stage.dataset.scene = this.host.status;
     this.stage.dataset.ring = this.host.stage ? "on" : "off";
@@ -323,10 +322,10 @@ export class App implements PerfApp {
   private animateEntrance() {
     const stage = this.stage;
     const primary = [...stage.querySelectorAll<HTMLElement>(
-      ".brand, .system-nav, .view-tabs, .home > *, .system-footer, .dynamic-island",
+      ".brand, .system-nav, .view-tabs, .home > *, .dynamic-island",
     )];
     const inner = [...stage.querySelectorAll<HTMLElement>(
-      ".home .callout > *, .nav-reveal .nav-button, .system-footer > span",
+      ".home .callout > *, .nav-reveal .nav-button",
     )].filter((element) => !primary.includes(element));
     const scene = stage.querySelector<HTMLElement>(".three-scene");
     const board = stage.querySelector<HTMLElement>(".scene-atmosphere");
@@ -480,7 +479,6 @@ export class App implements PerfApp {
     this.host.setCardSize(ui.cardSize, first);
     this.controls.setSize(ui.cardSize);
     this.applyTheme(ui.theme, first);
-    this.home.renderFooter();
     this.perf.refresh();
   }
 
@@ -642,6 +640,58 @@ export class App implements PerfApp {
     const nested = [...root.querySelectorAll<HTMLElement>(
       ".callout > *, .detail-head > *, .detail-tabs, .detail-body, .dl-bar > *, .music-hud .hud-left > *, .music-hud .hud-capsule > *",
     )];
+    if (root.classList.contains("detail")) {
+      // The instance page is one coherent glass surface. Animating its inner
+      // headings, tab strip and body independently meant that a missed or
+      // interrupted sub-spring could leave the whole page looking empty.
+      // Fade the page root and bloom the real panel; never start its contents
+      // from opacity zero.
+      void springElement(root, {
+        fromY: direction > 0 ? 28 : -18,
+        toY: 0,
+        fromScale: 0.99,
+        toScale: 1,
+        fromOpacity: 0,
+        toOpacity: 1,
+        response: 0.46,
+        dampingRatio: 0.82,
+        force: currentSpringForce(),
+      });
+      const panel = root.querySelector<HTMLElement>(".detail-panel");
+      if (panel) {
+        void springElement(panel, {
+          fromY: direction > 0 ? 18 : -14,
+          toY: 0,
+          fromScale: 0.94,
+          toScale: 1,
+          fromOpacity: 1,
+          toOpacity: 1,
+          fromClip: 0,
+          toClip: 160,
+          clipOrigin: "100% 0%",
+          transformOrigin: "100% 0%",
+          response: 0.54,
+          dampingRatio: 0.8,
+          force: currentSpringForce(),
+        });
+      }
+      const back = root.querySelector<HTMLElement>(".back-button");
+      if (back) {
+        void springElement(back, {
+          fromX: -18,
+          toX: 0,
+          fromY: 0,
+          toY: 0,
+          fromOpacity: 0,
+          toOpacity: 1,
+          response: 0.4,
+          dampingRatio: 0.8,
+          force: currentSpringForce(),
+          delay: 26,
+        });
+      }
+      return;
+    }
     void springElement(root, {
       fromY: direction > 0 ? 42 : -22,
       toY: 0,
@@ -893,7 +943,6 @@ export class App implements PerfApp {
     };
     set("#three-scene", front);
     set("#nav", front);
-    set("#footer", front);
     set("#home", front || this.mode === "detail" || this.view === "browse");
     set("#download", front || this.mode === "detail" || this.view !== "browse" || this.tab === "music");
     set("#view-tabs", front || this.mode === "detail");
@@ -926,8 +975,7 @@ export class App implements PerfApp {
         this.host.refreshRing();
         this.home.update(this.selected, "auto");
         this.home.renderNav({ windowControls: Boolean(this.bridge?.window) });
-        this.home.renderFooter();
-      });
+          });
     };
     store.on("games", () => {
       refreshHome();
