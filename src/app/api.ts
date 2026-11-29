@@ -127,6 +127,7 @@ export interface RpcMap {
   "packs.export": [{ instanceId: string; dest: string; name: string; version?: string; summary?: string; include: string[]; identify?: boolean }, { taskId: string }];
   "packs.latest": [{ instanceId: string }, LatestPack | null];
   "content.status": [void, { curseforge: boolean }];
+  "content.setCurseForgeKey": [{ key: string }, { hasKey: boolean; available: boolean }];
   "mcmod.search": [{ query: string; filter?: "all" | "mod" | "modpack"; page?: number }, McmodSearchResult];
   /** An online project's icon as a data: URL (fetched by the core: the page cannot read cross-origin pixels). */
   "content.icon": [{ url: string }, string | null];

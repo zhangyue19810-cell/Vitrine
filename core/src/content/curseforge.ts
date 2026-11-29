@@ -81,6 +81,23 @@ export class CurseForgeClient {
     return Boolean(this.getKey()?.trim());
   }
 
+  /** The configured source policy still leaves a non-official CurseForge route available. */
+  get hasMirror(): boolean {
+    const candidates = this.deps.router.contentCandidates(`${CURSEFORGE_API}/mods/0`);
+    return candidates.some((candidate) => {
+      try {
+        return new URL(candidate).host !== "api.curseforge.com";
+      } catch {
+        return false;
+      }
+    });
+  }
+
+  /** Browse and file metadata can work without a personal key through the configured mirror. */
+  get available(): boolean {
+    return this.hasKey || this.hasMirror;
+  }
+
   private request<T>(path: string, body?: unknown, signal?: AbortSignal): Promise<T> {
     const key = this.getKey()?.trim();
     return apiJson<T>(this.deps, `${CURSEFORGE_API}${path}`, {

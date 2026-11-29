@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import { chmod } from "node:fs/promises";
 import { readJsonOr, writeJsonAtomic } from "../util/fsx";
 import type { LaunchAccount } from "../mc/launch-args";
 import type { SecretStore } from "./secrets";
@@ -45,12 +46,14 @@ export class AccountManager {
     if (!this.data) {
       const stored = await readJsonOr<Partial<AccountFile>>(this.options.file, {});
       this.data = { version: 1, selected: stored.selected, accounts: stored.accounts ?? [] };
+      await chmod(this.options.file, 0o600).catch(() => {});
     }
     return this.data;
   }
 
   private async save() {
     await writeJsonAtomic(this.options.file, this.data);
+    await chmod(this.options.file, 0o600).catch(() => {});
   }
 
   private async toPublic(record: AccountRecord): Promise<PublicAccount> {

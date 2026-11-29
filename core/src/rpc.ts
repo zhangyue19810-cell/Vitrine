@@ -256,7 +256,8 @@ export function buildRpc(core: Core): RpcTable {
   });
 
   // ---------------- online content
-  def("content.status", () => ({ curseforge: core.curseforge.hasKey }));
+  def("content.status", () => ({ curseforge: core.curseforge.available }));
+  def("content.setCurseForgeKey", (params) => core.setCurseForgeKey(optStr(params, "key", 300) ?? ""));
   def("mcmod.search", (params, { signal }) => {
     const filter = params.filter === undefined ? undefined : oneOf(params, "filter", ["all", "mod", "modpack"] as const) as McmodFilter;
     return core.mcmod.search(str(params, "query", 120), { filter, page: optNum(params, "page", 0, 200), signal });

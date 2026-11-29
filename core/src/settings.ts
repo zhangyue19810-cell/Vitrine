@@ -1,4 +1,4 @@
-import { copyFile } from "node:fs/promises";
+import { chmod, copyFile } from "node:fs/promises";
 import { readJsonOr, writeJsonAtomic } from "./util/fsx";
 import { DEFAULT_SOURCES, type SourcePolicy, type SourceSettings } from "./net/sources";
 import type { JvmPreset } from "./mc/jvm";
@@ -273,6 +273,7 @@ export class SettingsStore {
     const stored = await readJsonOr<unknown>(this.file, undefined);
     if (stored !== undefined && !isObject(stored)) await copyFile(this.file, `${this.file}.bad`).catch(() => {});
     this.current = normalizeSettings(stored);
+    await chmod(this.file, 0o600).catch(() => {});
     // Persist one-shot migrations immediately. In particular this removes an
     // obsolete personal UUID from disk instead of only hiding it in memory.
     if (isObject(stored) && (typeof stored.version !== "number" || stored.version < this.current.version)) {
@@ -299,7 +300,12 @@ export class SettingsStore {
     const previous = this.current;
     const next = applySettings(previous, patch);
     this.current = next;
-    this.writing = this.writing.then(() => writeJsonAtomic(this.file, next)).catch(() => {});
+    this.writing = this.writing
+      .then(async () => {
+        await writeJsonAtomic(this.file, next);
+        await chmod(this.file, 0o600).catch(() => {});
+      })
+      .catch(() => {});
     await this.writing;
     for (const listener of this.listeners) {
       try {

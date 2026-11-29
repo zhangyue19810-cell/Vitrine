@@ -123,7 +123,7 @@ export async function resolveCurseForgeFiles(
     [records, mods] = await Promise.all([client.filesByIds(refs.map((ref) => ref.curseforge!.fileId), options.signal), client.mods([...new Set(refs.map((ref) => ref.curseforge!.projectId))], options.signal)]);
   } catch (error) {
     if ((error as Error).name === "AbortError") throw error;
-    throw new PackError(`无法从 CurseForge 获取文件信息：${(error as Error).message}${client.hasKey ? "" : "（未配置 CurseForge API Key，且镜像不可用）"}`, client.hasKey ? "failed" : "no-api-key");
+    throw new PackError(`无法从 CurseForge 获取文件信息：${(error as Error).message}${client.available ? "" : "（未配置 CurseForge API Key，且镜像不可用）"}`, client.available ? "failed" : "no-api-key");
   }
   const fileById = new Map(records.map((record) => [record.id, record]));
   const modById = new Map(mods.map((mod) => [mod.id, mod]));

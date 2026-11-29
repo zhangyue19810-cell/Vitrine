@@ -72,6 +72,7 @@ function sections(): Section[] {
         { name: "模组 / 整合包下载源", path: "sources.contentPolicy", field: { kind: "select", options: POLICY }, desc: "官方 = Modrinth / CurseForge 官方接口；镜像 = MCIM 镜像（默认优先，国内访问通常更快；失败会回退官方）。" },
         { name: "游戏镜像地址", path: "sources.mirrorBase", field: { kind: "text", mono: true }, desc: "默认 https://bmclapi2.bangbang93.com" },
         { name: "内容镜像地址", path: "sources.contentMirrorBase", field: { kind: "text", mono: true }, desc: "默认 https://mod.mcimirror.top" },
+        { name: "CurseForge API 密钥（可选）", path: "accounts.curseforgeKey", field: { kind: "text", secret: true, mono: true, placeholder: "留空即可使用内置镜像；官方源可填入自己的 Key" }, desc: "密钥只保存在本机加密存储中，只在访问 CurseForge 官方 API 时发送，不会发往镜像；保存后输入框会立即清空。默认镜像不需要密钥。" },
         { name: "并行下载线程", path: "download.concurrency", field: { kind: "number", min: 1, max: 128, unit: "个" }, desc: "同时下载的文件数（默认 64）。整合包和资源文件有成千上万个小文件，线程越多越快；网络不稳或被限流时可以调低。" },
         { name: "单文件分段数", path: "download.segments", field: { kind: "number", min: 1, max: 16, unit: "段" }, desc: "大文件会用多个连接分段并行下载（默认 8 段），并支持断点续传。" },
         { name: "限速", path: "download.speedLimitKBps", field: { kind: "number", min: 0, max: 10_000_000, unit: "KB/s", placeholder: "0 = 不限速" }, desc: "0 表示不限速。限速对所有下载任务合计生效。" },
@@ -284,6 +285,22 @@ export function openSettings(sectionId = "general") {
   const flush = async () => {
     clearTimeout(timer);
     timer = undefined;
+    if (!queue.size) return;
+    const secretPath = "accounts.curseforgeKey";
+    const secret = queue.get(secretPath);
+    queue.delete(secretPath);
+    if (secret !== undefined) {
+      try {
+        const result = await rpc("content.setCurseForgeKey", { key: String(secret ?? "") });
+        store.system.hasCurseForgeKey = result.hasKey;
+        const input = sheet.body.querySelector<HTMLInputElement>(`[data-bind="${secretPath}"]`);
+        if (input) input.value = "";
+        flash(sheet.body, secretPath, result.hasKey ? "已加密保存" : "已清除");
+      } catch (error) {
+        flash(sheet.body, secretPath, (error as Error).message, true);
+        syncControls(sheet.body, true);
+      }
+    }
     if (!queue.size) return;
     const patch: Record<string, unknown> = {};
     const paths = [...queue.keys()];
@@ -510,7 +527,8 @@ function syncControls(root: HTMLElement, force: boolean) {
       select.value = String(value);
     } else if (!editing || force) {
       const input = element as HTMLInputElement;
-      if (kind === "lines") input.value = ((value as string[]) ?? []).join("\n");
+      if (path === "accounts.curseforgeKey") input.value = "";
+      else if (kind === "lines") input.value = ((value as string[]) ?? []).join("\n");
       else if (kind === "number") input.value = String(value ?? "");
       else if (kind === "range") {
         input.value = String(value);

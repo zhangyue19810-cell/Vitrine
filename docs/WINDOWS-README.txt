@@ -14,7 +14,9 @@ Vitrine 琉匣 0.1.0 —— Minecraft 启动器（Windows 64 位便携版）
 二、数据放在哪
   默认：%APPDATA%\Vitrine
         里面有 settings.json（设置）、accounts.json / secrets.json（账户，令牌经 Windows
-        数据保护加密）、cache（缓存）和 logs（日志）。游戏目录默认放在桌面，见下一段。
+        数据保护加密）、cache（缓存）和 logs（日志）。账户 ID、登录令牌、可选的 API 密钥
+        不会被写入安装包或上传到发布页；发布包中不包含任何 accounts / secrets / settings 文件。
+        游戏目录默认放在桌面，见下一段。
   便携模式：在 Vitrine.exe 同一个文件夹里新建一个空文件，名字叫 portable.txt，
         之后所有数据都放进 Vitrine.exe 旁边的 data 文件夹，整个文件夹可以拷到别的电脑 / U 盘。
         更新时如果忘了保留 portable.txt，但 data 文件夹里已有账号或设置，启动器会自动继续使用它。
@@ -52,7 +54,9 @@ Vitrine 琉匣 0.1.0 —— Minecraft 启动器（Windows 64 位便携版）
 五、账号与内容服务
   · 微软正版登录已内置通过 Mojang 审核的公共 Azure 客户端，正常不需要自己注册应用。
       离线账户和外置登录不受影响。
-  · 官方 Windows 包已经内置 CurseForge 访问配置，不需要用户填写 API 密钥。
+  · 官方 Windows 包默认通过内置 MCIM 镜像访问 CurseForge，不需要用户填写 API 密钥。
+      设置 → 下载里可以填入自己的 CurseForge 官方 API 密钥；密钥只保存在本机系统加密存储中，
+      只在请求 CurseForge 官方 API 时发送，不会发往镜像，保存后界面不会回显明文。
       内容浏览里也可以直接用“MC百科”按钮查中文模组资料。
 
 六、窗口动画与性能

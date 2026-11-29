@@ -217,6 +217,8 @@ export class Core {
   private javaCache?: { at: number; installs: JavaInstall[] };
   private readonly logins = new Map<string, AbortController>();
   private readonly defaultRoot: string;
+  /** Loaded from SecretStore, never persisted in settings.json. */
+  private curseforgeKey = "";
   private disposed = false;
 
   private constructor(options: CoreOptions) {
@@ -277,7 +279,7 @@ export class Core {
     });
     const apiDeps = { http: this.http, router: this.router, log: this.logger.scope("content") };
     this.modrinth = new ModrinthClient(apiDeps);
-    this.curseforge = new CurseForgeClient(apiDeps, () => this.settings.peek().accounts.curseforgeKey || undefined);
+    this.curseforge = new CurseForgeClient(apiDeps, () => this.curseforgeKey || undefined);
     this.mcmod = new McmodClient(this.http, this.logger.scope("mcmod"));
     this.games = new GameManager(this);
   }
@@ -287,6 +289,7 @@ export class Core {
     const core = new Core(options);
     for (const dir of [core.paths.dataDir, core.paths.cacheDir, core.paths.logsDir, core.paths.workDir]) await ensureDir(dir);
     await core.settings.load();
+    await core.loadPrivateServiceSettings();
     const preferredRoot = await core.prepareMinecraftRoot(options.minecraftCandidates ?? []);
     await core.useRoot(core.settings.peek().gameRoot || preferredRoot);
     core.settings.onChange((settings, previous) => {
@@ -296,6 +299,36 @@ export class Core {
       if (settings.accounts.msClientId !== previous.accounts.msClientId || settings.accounts.ownerUuid !== previous.accounts.ownerUuid) core.emit({ type: "accounts" });
     });
     return core;
+  }
+
+  /** Move legacy plain-text service keys into the OS-encrypted secret store. */
+  private async loadPrivateServiceSettings(): Promise<void> {
+    const legacy = this.settings.peek().accounts.curseforgeKey?.trim() ?? "";
+    let stored = "";
+    try {
+      stored = (await this.secrets.get("service:curseforge:key")) ?? "";
+    } catch {
+      stored = "";
+    }
+    if (legacy) {
+      this.curseforgeKey = legacy;
+      await this.secrets.set("service:curseforge:key", legacy);
+      await this.settings.update({ accounts: { curseforgeKey: "" } });
+      this.log.info("migrated CurseForge API key to the encrypted secret store");
+    } else if (stored) {
+      this.curseforgeKey = stored;
+    }
+  }
+
+  /** Update or clear the optional CurseForge official-API key without writing it to settings.json. */
+  async setCurseForgeKey(value: string): Promise<{ hasKey: boolean; available: boolean }> {
+    const key = value.trim();
+    if (key.length > 300) throw new Error("CurseForge API 密钥太长");
+    this.curseforgeKey = key;
+    if (key) await this.secrets.set("service:curseforge:key", key);
+    else await this.secrets.delete("service:curseforge:key");
+    if (this.settings.peek().accounts.curseforgeKey) await this.settings.update({ accounts: { curseforgeKey: "" } });
+    return { hasKey: this.curseforge.hasKey, available: this.curseforge.available };
   }
 
   /**

@@ -1,5 +1,6 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
+import { CurseForgeClient } from "../src/content/curseforge";
 import { DEFAULT_SOURCES, SourceRouter, upgradeScheme, type SourceSettings } from "../src/net/sources";
 
 function router(overrides: Partial<SourceSettings> = {}) {
@@ -105,4 +106,18 @@ describe("SourceRouter", () => {
       "https://mirror.nyist.edu.cn/bmclapi/net/minecraftforge/forge/1.7.10/forge.jar",
     ]);
   });
+  it("reports CurseForge as available through the configured mirror", () => {
+    const mirrored = new CurseForgeClient({ http: {} as never, router: router() }, () => undefined);
+    assert.equal(mirrored.hasKey, false);
+    assert.equal(mirrored.hasMirror, true);
+    assert.equal(mirrored.available, true);
+
+    const officialOnly = new CurseForgeClient({ http: {} as never, router: router({ contentPolicy: "official-only" }) }, () => undefined);
+    assert.equal(officialOnly.hasMirror, false);
+    assert.equal(officialOnly.available, false);
+
+    const keyed = new CurseForgeClient({ http: {} as never, router: router({ contentPolicy: "official-only" }) }, () => "key");
+    assert.equal(keyed.available, true);
+  });
+
 });
