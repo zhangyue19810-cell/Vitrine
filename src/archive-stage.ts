@@ -1201,7 +1201,7 @@ export class ArchiveStage {
       // A card's journey is another damped spring. Stagger delays sequence the
       // wave, but there is no authored duration or easing curve after release.
       const stiffness = card.mode === "fly" ? 118 : card.mode === "enter" ? 92 : 132;
-      const dampingRatio = card.mode === "fly" ? 0.86 : card.mode === "enter" ? 0.8 : 0.92;
+      const dampingRatio = card.mode === "fly" ? 0.62 : card.mode === "enter" ? 0.56 : 0.68;
       const damping = 2 * dampingRatio * Math.sqrt(stiffness);
       let remaining = dt;
       while (remaining > 0) {

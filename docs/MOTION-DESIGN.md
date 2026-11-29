@@ -65,3 +65,14 @@ press depth. The lens offset, moving specular highlight, press ring and inner
 bevel all read the same values. Direct touch/pen input gets full emphasis while
 mouse/trackpad movement deliberately stays quieter, following Apple's Liquid
 Glass input hierarchy.
+
+## Jelly damping band
+
+The requested/stored damping values are mapped through a jelly gain before
+integration. Structural surfaces now run around a 0.5–0.65 damping ratio;
+quiet button feedback stays in the higher part of the band; modal/page
+entrances and the liquid-glass press can reach the upper-0.4s. A faster
+pointer gesture subtracts a little more damping. The effective ratio is always
+kept between 0.36 and 0.82, so the interface wobbles like a soft gel but never
+becomes a long-running or critically unstable oscillator. Reduced motion still
+bypasses this mapping and settles directly.

@@ -116,7 +116,7 @@ export interface Spring {
  * overshoot. High rates are the existing "snap" path used by reduced motion
  * and by transitions the motion policy disabled.
  */
-export function damp(s: Spring, target: number, rate: number, dt: number, dampingRatio = 0.84) {
+export function damp(s: Spring, target: number, rate: number, dt: number, dampingRatio = 0.6) {
   if (rate >= 30) {
     s.value = target;
     s.velocity = 0;

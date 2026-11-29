@@ -98,7 +98,8 @@ const DROP_FRAGMENT = /* glsl */ `
 const ease = (amount: number) => amount * amount * (3 - 2 * amount);
 /** One integration step of an underdamped spring used by every rail control. */
 function springTowards(value: number, velocity: number, target: number, stiffness: number, ratio: number, dt: number): [number, number] {
-  const damping = 2 * ratio * Math.sqrt(stiffness);
+  const jelly = Math.max(0.36, Math.min(0.76, ratio * 0.66));
+  const damping = 2 * jelly * Math.sqrt(stiffness);
   let x = value;
   let v = velocity;
   let remaining = Math.max(0, dt);

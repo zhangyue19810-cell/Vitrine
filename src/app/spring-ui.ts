@@ -141,10 +141,13 @@ function stiffnessOf(options: Pick<SpringOptions, "response" | "stiffness">) {
   return Math.max(24, options.stiffness ?? 220);
 }
 
+const JELLY_GAIN = 0.66;
 function ratioOf(requested: number, force: number) {
-  // Momentum lowers the ratio a little; taps stay near 0.94. Still always < 1.
+  // The requested value is the old, comparatively dry setting. Map it into a
+  // clearly elastic band: panels overshoot, buttons stay quiet, and a fast
+  // pointer adds a little extra wobble. Still always below critical damping.
   const momentum = Math.max(0, Math.min(0.9, force - 1));
-  return Math.max(0.56, Math.min(0.98, requested - momentum * 0.12));
+  return Math.max(0.36, Math.min(0.82, requested * JELLY_GAIN - momentum * 0.12));
 }
 
 function clipPath(radius: number | undefined, origin: string) {

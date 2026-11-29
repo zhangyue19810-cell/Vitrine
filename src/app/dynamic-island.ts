@@ -93,11 +93,11 @@ export class DynamicIsland {
   private readonly progress = document.createElement("i");
   private readonly progressTrack = document.createElement("span");
   private readonly offs: (() => void)[] = [];
-  private readonly width = new Spring(BAR_W, 240, 19);
-  private readonly height = new Spring(BAR_H, 240, 19);
-  private readonly y = new Spring(-24, 200, 17);
-  private readonly alpha = new Spring(0, 120, 16);
-  private readonly progressSpring = new Spring(0, 190, 21);
+  private readonly width = new Spring(BAR_W, 240, 14.5);
+  private readonly height = new Spring(BAR_H, 240, 14.5);
+  private readonly y = new Spring(-24, 200, 12.5);
+  private readonly alpha = new Spring(0, 120, 11.5);
+  private readonly progressSpring = new Spring(0, 190, 15);
   private geometryFrame = 0;
   private lastFrame = 0;
   private state: IslandState = "hidden";

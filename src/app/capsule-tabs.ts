@@ -29,9 +29,9 @@ interface CapsuleGeometry {
 const ZERO: CapsuleGeometry = { x: 0, y: 0, width: 0, height: 0 };
 const MOTION_KEYS = ["x", "y", "width", "height"] as const;
 const POSITION_SPRING = 0.26;
-const POSITION_DAMPING = 0.72;
+const POSITION_DAMPING = 0.54;
 const SIZE_SPRING = 0.2;
-const SIZE_DAMPING = 0.69;
+const SIZE_DAMPING = 0.52;
 
 export class CapsuleTabs {
   private readonly capsule: HTMLSpanElement;
