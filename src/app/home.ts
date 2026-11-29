@@ -48,21 +48,6 @@ const HOME_TEMPLATE = `
     <div class="callout-note" data-f="note"></div>
     <div class="callout-actions" data-f="actions"></div>
   </section>
-  <section class="counter" aria-label="实例序号">
-    <div class="label">INSTANCE / SELECT</div>
-    <div class="value"><b data-f="counter">00</b><i data-f="total">00</i></div>
-  </section>
-  <div class="ticks" aria-label="实例导航">
-    <button class="arrow-btn" data-act="step-file" data-dir="up" data-step="-1" aria-label="上一个实例">↑</button>
-    <div class="marks" data-f="marks" aria-hidden="true"></div>
-    <button class="arrow-btn" data-act="step-file" data-dir="down" data-step="1" aria-label="下一个实例">↓</button>
-  </div>
-  <div class="lane-nav" aria-label="分组导航">
-    <button class="arrow-btn" data-act="step-lane" data-dir="prev" data-step="-1" aria-label="上一个分组">←</button>
-    <div class="name"><small data-f="lane-label">COLUMN 01 / 01</small><b data-f="lane-name"></b></div>
-    <button class="arrow-btn" data-act="step-lane" data-dir="next" data-step="1" aria-label="下一个分组">→</button>
-  </div>
-  <div class="hint"><span class="hint-ring"><kbd>←</kbd><kbd>→</kbd> 转动环 <kbd>PgUp</kbd><kbd>PgDn</kbd> 切换分组 </span><span class="hint-grid"><kbd>↑</kbd><kbd>↓</kbd> 切换实例 <kbd>←</kbd><kbd>→</kbd> 切换分组 </span><kbd>Enter</kbd> 启动 <kbd>Space</kbd> 管理 <kbd>/</kbd> 搜索</div>
 `;
 
 const FOOTER_TEMPLATE = `
@@ -144,46 +129,6 @@ export class HomeView {
       this.shown.signature = signature;
     }
 
-    const total = records.filter((entry) => entry.kind === "instance").length;
-    this.text("counter", record.kind === "instance" ? String(record.number).padStart(2, "0") : "00");
-    this.text("total", String(total).padStart(2, "0"));
-    this.text("lane-label", `COLUMN ${String(info.lane + 1).padStart(2, "0")} / ${String(info.laneCount).padStart(2, "0")}`);
-    this.text("lane-name", info.laneName);
-    if (changed && animated) {
-      const counter = this.home.querySelector<HTMLElement>(".counter .value");
-      if (counter) void springElement(counter, { fromY: 12, toY: 0, fromOpacity: 0, toOpacity: 1, response: 0.36, dampingRatio: 0.78, force: currentSpringForce() });
-      const lane = this.home.querySelector<HTMLElement>(".lane-nav .name b");
-      if (lane) void springElement(lane, { fromY: direction === "down" ? -10 : 10, toY: 0, fromOpacity: 0, toOpacity: 1, response: 0.34, dampingRatio: 0.8, force: currentSpringForce() });
-    }
-
-    const marksElement = this.f("marks");
-    const marks = Math.min(info.size, 7);
-    const active = info.size <= 7 ? info.position : Math.round((info.position / Math.max(1, info.size - 1)) * (marks - 1));
-    if (marksElement.children.length !== marks) {
-      marksElement.innerHTML = Array.from({ length: marks }, () => `<i data-on="false" style="--tick:.38;--tick-bg:0"></i>`).join("");
-    }
-    [...marksElement.children].forEach((mark, index) => {
-      const element = mark as HTMLElement;
-      const on = index === active;
-      if (element.dataset.on === String(on)) return;
-      element.dataset.on = String(on);
-      const from = Number.parseFloat(element.style.getPropertyValue("--tick")) || (on ? 0.38 : 1);
-      const to = on ? 1 : 0.38;
-      void springNumber({
-        from,
-        to,
-        response: 0.32,
-        dampingRatio: 0.78,
-        force: currentSpringForce(),
-        onUpdate: (value) => {
-          element.style.setProperty("--tick", value.toFixed(4));
-          element.style.setProperty("--tick-bg", String(on ? Math.min(1, Math.max(0, value)) : Math.max(0, 1 - value)));
-        },
-      });
-    });
-    const single = info.size < 2;
-    for (const button of $$("[data-act='step-file']", this.home)) button.toggleAttribute("disabled", single);
-    for (const button of $$("[data-act='step-lane']", this.home)) button.toggleAttribute("disabled", info.laneCount < 2);
     this.shown.id = record.id;
   }
 

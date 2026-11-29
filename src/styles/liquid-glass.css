@@ -455,11 +455,7 @@
   transition: transform 0.38s cubic-bezier(0.2, 1.35, 0.3, 1), border-color 0.2s, background 0.2s, color 0.2s;
 }
 
-.callout-actions .btn:hover:not(:disabled),
-.ticks .arrow-btn[data-dir="up"]:hover,
-.ticks .arrow-btn[data-dir="down"]:hover,
-.lane-nav .arrow-btn[data-dir="prev"]:hover,
-.lane-nav .arrow-btn[data-dir="next"]:hover {
+.callout-actions .btn:hover:not(:disabled) {
   transform: scale(0.94);
 }
 
@@ -739,10 +735,6 @@
   }
 
   .callout-actions .btn:hover:not(:disabled),
-  .ticks .arrow-btn[data-dir="up"]:hover,
-  .ticks .arrow-btn[data-dir="down"]:hover,
-  .lane-nav .arrow-btn[data-dir="prev"]:hover,
-  .lane-nav .arrow-btn[data-dir="next"]:hover,
   .callout-actions .btn:active:not(:disabled) {
     transform: none;
   }
@@ -761,10 +753,6 @@
 }
 
 #stage.reduce-motion .callout-actions .btn:hover:not(:disabled),
-#stage.reduce-motion .ticks .arrow-btn[data-dir="up"]:hover,
-#stage.reduce-motion .ticks .arrow-btn[data-dir="down"]:hover,
-#stage.reduce-motion .lane-nav .arrow-btn[data-dir="prev"]:hover,
-#stage.reduce-motion .lane-nav .arrow-btn[data-dir="next"]:hover,
 #stage.reduce-motion .callout-actions .btn:active:not(:disabled) {
   transform: none;
 }

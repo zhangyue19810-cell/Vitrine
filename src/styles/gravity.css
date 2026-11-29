@@ -242,11 +242,6 @@
   background: linear-gradient(90deg, rgba(var(--accent-rgb), 0.75), rgba(var(--ink-rgb), 0.08));
 }
 
-.counter .value b {
-  font-weight: 200;
-}
-
-.hint kbd,
 .dl-hint kbd {
   border-radius: 6px;
   border-color: var(--hair-soft);

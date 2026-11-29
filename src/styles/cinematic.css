@@ -167,10 +167,6 @@
   animation-delay: var(--page-delay, 0ms);
 }
 
-#stage[data-staggering="true"] .hint[data-page-item] {
-  animation-name: page-part-rise-centered;
-}
-
 #stage[data-staggering="true"] .callout > [data-page-item] {
   animation-duration: 0.8s;
 }
@@ -250,22 +246,6 @@
 
 #stage.ui-entering .home > .callout {
   animation: enter-from-right 1.02s 0.28s var(--ease) backwards;
-}
-
-#stage.ui-entering .home > .counter {
-  animation: enter-from-bottom-left 0.98s 0.4s var(--ease) backwards;
-}
-
-#stage.ui-entering .home > .ticks {
-  animation: enter-from-bottom 0.92s 0.51s var(--ease) backwards;
-}
-
-#stage.ui-entering .home > .lane-nav {
-  animation: enter-from-top-right 1s 0.61s var(--ease) backwards;
-}
-
-#stage.ui-entering .home > .hint {
-  animation: enter-hint 0.84s 0.71s var(--ease) backwards;
 }
 
 #stage.ui-entering .download > .dl-bar {

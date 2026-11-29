@@ -21,7 +21,6 @@ const HOVER_SELECTOR = [
   ".seg button",
   ".chip[role='button']",
   ".material-option",
-  ".arrow-btn",
   ".back-button",
   ".window-controls button",
   ".splash-skip",

@@ -75,18 +75,6 @@
   pointer-events: none;
 }
 
-/* The keyboard hint names the keys of the ring; the plain shelf (no 3D) keeps the old wording. */
-.hint .hint-grid {
-  display: none;
-}
-
-#stage[data-ring="off"] .hint .hint-ring {
-  display: none;
-}
-
-#stage[data-ring="off"] .hint .hint-grid {
-  display: inline;
-}
 
 /* The control rail of the 3D scene draws the view tabs itself; the HTML strip is only the fallback when there is no scene. */
 #stage[data-rail="on"] .view-tabs {

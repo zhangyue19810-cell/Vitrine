@@ -65,9 +65,7 @@ h2,
 h3,
 h4,
 .callout-title,
-.splash-word b,
-.counter .value b,
-.counter .value i {
+.splash-word b {
   font-family: var(--font-display);
   font-kerning: normal;
   font-optical-sizing: auto;
@@ -187,12 +185,9 @@ h3 {
 .brand-text div,
 .callout-eyebrow,
 .detail-head .eyebrow,
-.counter .label,
 .callout-summary .side,
 .splash-text,
-.splash-skip,
-.lane-nav .name small,
-.hint {
+.splash-skip {
   font-family: var(--font);
   font-weight: 600;
   font-variant-caps: all-small-caps;
@@ -204,21 +199,8 @@ h3 {
   letter-spacing: 0.16em;
 }
 
-.counter .label,
 .callout-summary .side {
   letter-spacing: 0.18em;
-}
-
-/* Lining figures keep counts unambiguous; the serif supplies the editorial tone. */
-.counter .value b {
-  font-weight: 500;
-  font-variant-numeric: lining-nums tabular-nums;
-  letter-spacing: -0.01em;
-}
-
-.counter .value i {
-  font-weight: 500;
-  font-variant-numeric: lining-nums tabular-nums;
 }
 
 /* A restrained warm-metal wash, still Claude-like in its quietness. */
@@ -256,10 +238,6 @@ h3 {
 
   .callout-title {
     font-size: 27px;
-  }
-
-  .counter .value b {
-    font-size: 52px;
   }
 }
 

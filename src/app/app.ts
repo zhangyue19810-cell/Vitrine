@@ -326,7 +326,7 @@ export class App implements PerfApp {
       ".brand, .system-nav, .view-tabs, .home > *, .system-footer, .dynamic-island",
     )];
     const inner = [...stage.querySelectorAll<HTMLElement>(
-      ".home .callout > *, .ticks .arrow-btn, .lane-nav > *, .nav-reveal .nav-button, .system-footer > span",
+      ".home .callout > *, .nav-reveal .nav-button, .system-footer > span",
     )].filter((element) => !primary.includes(element));
     const scene = stage.querySelector<HTMLElement>(".three-scene");
     const board = stage.querySelector<HTMLElement>(".scene-atmosphere");
