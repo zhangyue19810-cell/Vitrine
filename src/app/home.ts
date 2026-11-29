@@ -77,6 +77,7 @@ export class HomeView {
   private readonly footer = $("#footer");
   private navCloseTimer?: ReturnType<typeof setTimeout>;
   private navMotion = 0;
+  private navClosing = false;
   private shown = { id: "", signature: "" };
   private field = new Map<string, HTMLElement>();
   animated = true;
@@ -270,6 +271,9 @@ export class HomeView {
   private setNavOpen(open: boolean) {
     const reveal = this.nav.querySelector<HTMLElement>(".nav-reveal");
     if (!reveal) return;
+    const isOpen = this.nav.classList.contains("is-open");
+    if (open && isOpen && !this.navClosing) return;
+    if (!open && !isOpen) return;
     const token = ++this.navMotion;
     const buttons = [...reveal.querySelectorAll<HTMLElement>(".nav-button")];
     const chevron = this.nav.querySelector<HTMLElement>(".nav-master-chevron");
@@ -287,20 +291,24 @@ export class HomeView {
       });
     }
     if (open) {
+      this.navClosing = false;
       this.nav.classList.add("is-open");
       reveal.style.visibility = "visible";
       reveal.style.pointerEvents = "auto";
       void springElement(reveal, {
-        fromX: 18,
+        fromX: 14,
         toX: 0,
-        fromY: -6,
+        fromY: -4,
         toY: 0,
         fromOpacity: 0,
         toOpacity: 1,
-        fromScale: 0.94,
+        fromScale: 0.24,
         toScale: 1,
-        response: 0.42,
-        dampingRatio: 0.8,
+        fromClip: 0,
+        toClip: 160,
+        clipOrigin: "100% 0%",
+        response: 0.48,
+        dampingRatio: 0.74,
         force: currentSpringForce(),
         transformOrigin: "100% 0%",
       });
@@ -331,6 +339,7 @@ export class HomeView {
         });
       });
     } else {
+      this.navClosing = true;
       void springElement(reveal, {
         fromX: 0,
         toX: 12,
@@ -345,6 +354,7 @@ export class HomeView {
         retainFinal: true,
       }).then(() => {
         if (token !== this.navMotion) return;
+        this.navClosing = false;
         this.nav.classList.remove("is-open");
         reveal.style.removeProperty("visibility");
         reveal.style.removeProperty("pointer-events");

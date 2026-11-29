@@ -50,3 +50,18 @@ transition between two interface states.
   <https://developer.apple.com/videos/play/wwdc2018/803/>
 - Apple Developer Documentation — `CASpringAnimation`:
   <https://developer.apple.com/documentation/quartzcore/caspringanimation>
+
+## Liquid surface growth
+
+Expanding surfaces grow out of their real anchor rather than introducing a
+separate decorative water droplet. The navigation reveal starts as a small
+surface at the account pill and expands through a damped spring with a circular
+clip; the view-tab strip grows from its active tab; sheets and dialogs use the
+clicked control's position as their clip and transform origin. No extra ball,
+orb or fake splash object is added to the brand opening.
+
+The WebGL glass itself is driven by two spring values: pointer proximity and
+press depth. The lens offset, moving specular highlight, press ring and inner
+bevel all read the same values. Direct touch/pen input gets full emphasis while
+mouse/trackpad movement deliberately stays quieter, following Apple's Liquid
+Glass input hierarchy.

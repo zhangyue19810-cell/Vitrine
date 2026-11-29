@@ -1,7 +1,7 @@
 import { CapsuleTabs } from "./capsule-tabs";
 import { html, setHtml } from "./dom";
 import type { ContentKind } from "./types";
-import { springNumber } from "./spring-ui";
+import { springElement, springNumber } from "./spring-ui";
 
 /**
  * The strip of views under the brand: the home ring, then one tab per kind of online content. Every tab other than 首页
@@ -39,6 +39,18 @@ function wireReveal(root: HTMLElement) {
     if (immediate) {
       root.style.setProperty("--tabs-open", String(target));
       return;
+    }
+    if (open) {
+      // Let the real strip bloom from its active button; no extra droplet
+      // shape is drawn over the UI.
+      void springElement(root, {
+        fromScale: 0.72,
+        toScale: 1,
+        fromOpacity: 0.72,
+        toOpacity: 1,
+        response: 0.46,
+        dampingRatio: 0.76,
+      });
     }
     void springNumber({
       from: start,

@@ -527,9 +527,17 @@ export function installLiquidGlass(root: HTMLElement): () => void {
       uniforms.uLift.value = sheet ? 0.10 : detail ? 0.06 : callout ? 0.04 : major ? 0.025 : 0.015;
       uniforms.uPointer.value.copy(surface.pointer);
       uniforms.uPointerActive.value = Math.max(surface.hover, surface.press) > 0.004 ? 1 : 0;
-      uniforms.uHover.value = Math.max(0, surface.hover);
-      uniforms.uPress.value = Math.max(0, surface.press);
+      const hover = Math.max(0, surface.hover);
+      const press = Math.max(0, surface.press);
+      uniforms.uHover.value = hover;
+      uniforms.uPress.value = press;
       uniforms.uPointerStrength.value = surface.pointerStrength;
+      // The white inner bevel swells with the press spring. This is a CSS
+      // custom property driven by the same physics state as the WebGL lens.
+      surface.element.style.setProperty(
+        "--glass-inner-shadow",
+        `inset 0 0 ${(params.innerBlur + press * 8).toFixed(2)}px ${(params.innerSpread + press * 1.5).toFixed(2)}px #ffffff`,
+      );
       renderer.setSize(width, height, false);
       renderer.clear();
       renderer.render(scene, camera);

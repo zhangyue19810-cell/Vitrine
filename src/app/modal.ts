@@ -107,6 +107,16 @@ async function finish(entry: Entry, force = true) {
   entry.done();
 }
 
+/** The click target's position inside a newly mounted overlay, as a clip origin. */
+function originFromOpener(root: HTMLElement, opener: Element | null): string {
+  const box = root.getBoundingClientRect();
+  if (!(opener instanceof Element) || box.width < 1 || box.height < 1) return "100% 0%";
+  const anchor = opener.getBoundingClientRect();
+  const x = Math.max(4, Math.min(96, ((anchor.left + anchor.width / 2 - box.left) / box.width) * 100));
+  const y = Math.max(4, Math.min(96, ((anchor.top + anchor.height / 2 - box.top) / box.height) * 100));
+  return `${x.toFixed(2)}% ${y.toFixed(2)}%`;
+}
+
 function focusFirst(root: HTMLElement) {
   const target = root.querySelector<HTMLElement>("[autofocus], input:not([type=hidden]):not([disabled]), textarea, select") ?? root.querySelector<HTMLElement>(".btn.primary, .btn.accent") ?? root;
   if (!target.hasAttribute("tabindex") && target === root) root.tabIndex = -1;
@@ -151,8 +161,24 @@ export function openSheet(options: SheetOptions): ModalHandle {
     </header>
     <div class="sheet-body${options.scroll ? " scroll" : ""}" data-slot="body"></div>`.value;
   rootElement().append(root);
-  const { entry, closed } = register({ kind: "sheet", root, opener: document.activeElement, onClose: options.onClose, beforeClose: options.beforeClose }, root);
-  void springElement(root, { fromY: 24, fromOpacity: 0, stiffness: 165, dampingRatio: 0.74, force: currentSpringForce() });
+  const opener = document.activeElement;
+  const { entry, closed } = register({ kind: "sheet", root, opener, onClose: options.onClose, beforeClose: options.beforeClose }, root);
+  const clipOrigin = originFromOpener(root, opener);
+  void springElement(root, {
+    fromY: 20,
+    toY: 0,
+    fromScale: 0.82,
+    toScale: 1,
+    fromOpacity: 0,
+    toOpacity: 1,
+    fromClip: 0,
+    toClip: 170,
+    clipOrigin,
+    transformOrigin: clipOrigin,
+    response: 0.56,
+    dampingRatio: 0.76,
+    force: currentSpringForce(),
+  });
   return {
     root,
     body: root.querySelector<HTMLElement>('[data-slot="body"]')!,
@@ -218,9 +244,25 @@ export function openDialog(options: DialogOptions): DialogHandle {
   const result = new Promise<string>((resolve) => (resolveResult = resolve));
   const cancelId = options.cancelId ?? "cancel";
   let chosen = cancelId;
-  const registered = register({ kind: "dialog", root, scrim, opener: document.activeElement, onClose: () => resolveResult(chosen) }, root);
+  const opener = document.activeElement;
+  const registered = register({ kind: "dialog", root, scrim, opener, onClose: () => resolveResult(chosen) }, root);
   void springElement(scrim, { fromY: 0, fromOpacity: 0, toOpacity: 1, stiffness: 220, dampingRatio: 0.9 });
-  void springElement(root, { fromY: 18, fromOpacity: 0, stiffness: 175, dampingRatio: 0.73, force: currentSpringForce() });
+  const clipOrigin = originFromOpener(root, opener);
+  void springElement(root, {
+    fromY: 16,
+    toY: 0,
+    fromScale: 0.62,
+    toScale: 1,
+    fromOpacity: 0,
+    toOpacity: 1,
+    fromClip: 0,
+    toClip: 170,
+    clipOrigin,
+    transformOrigin: clipOrigin,
+    response: 0.5,
+    dampingRatio: 0.74,
+    force: currentSpringForce(),
+  });
   const handle: DialogHandle = {
     root,
     body,
